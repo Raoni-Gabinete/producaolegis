@@ -1,10 +1,13 @@
-# Atualiza o painel com os dados do SAPL todos os dias e publica no GitHub Pages.
+# Atualiza o painel com os dados do SAPL de hora em hora nos dias úteis e publica no GitHub Pages.
+# Se uma atualização falhar, abre um aviso (issue) no repositório, e o GitHub manda e-mail.
 name: Atualizar painel
 
 on:
   schedule:
-    - cron: "0 9 * * 1-5"    # 06h de Brasília, segunda a sexta
-    - cron: "0 17 * * 1-5"   # 14h de Brasília, segunda a sexta (pega o que andou de manhã)
+    # Horários em UTC (Brasília = UTC-3). De hora em hora, das 06h às 20h, de segunda a sexta.
+    - cron: "0 9 * * 1"         # segunda às 06h: revisão completa da semana
+    - cron: "0 9 * * 2-5"       # terça a sexta às 06h
+    - cron: "0 10-23 * * 1-5"   # das 07h às 20h
   workflow_dispatch:        # botão "Run workflow" para rodar na hora
     inputs:
       tudo:
@@ -14,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  issues: write   # para abrir e fechar o aviso de falha
 
 concurrency:
   group: atualizar-painel
@@ -36,7 +40,7 @@ jobs:
 
       - name: Buscar novidades no SAPL
         working-directory: coleta
-        run: python3 -u atualizar.py ${{ inputs.tudo && '--tudo' || '' }}
+        run: python3 -u atualizar.py ${{ (inputs.tudo || github.event.schedule == '0 9 * * 1') && '--tudo' || '' }}
 
       - name: Montar os dados do painel
         working-directory: coleta
@@ -52,4 +56,45 @@ jobs:
           else
             git commit -m "Atualização automática $(TZ=America/Recife date '+%d/%m/%Y %H:%M')"
             git push
+          fi
+
+      # ---------- avisos por e-mail
+      # Na primeira falha, abre um aviso (issue) com o rótulo "falha-robo": o GitHub manda e-mail
+      # para quem acompanha o repositório. Falhas seguintes só atualizam o aviso, sem novo e-mail.
+      # Quando uma atualização volta a dar certo, o aviso é fechado com um comentário (um e-mail).
+      - name: Avisar falha
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          LINK="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          QUANDO="$(TZ=America/Recife date '+%d/%m/%Y às %H:%M')"
+          N=$(gh issue list --label falha-robo --state open --json number --jq '.[0].number')
+          if [ -z "$N" ]; then
+            gh label create falha-robo --color E63946 --description "Aviso automático de falha da atualização" 2>/dev/null || true
+            gh issue create --label falha-robo \
+              --title "A atualização do painel falhou" \
+              --body "A atualização de $QUANDO não terminou. O painel continua no ar, com os dados da última atualização que deu certo.
+
+          **Detalhes do erro:** $LINK
+
+          O robô tenta de novo na próxima hora. Este aviso fecha sozinho quando uma atualização der certo. Enquanto ele estiver aberto, novas falhas não mandam outro e-mail."
+          else
+            gh issue edit "$N" --body "A atualização continua falhando. Última falha: $QUANDO.
+
+          **Detalhes do erro:** $LINK
+
+          O robô tenta de novo na próxima hora. Este aviso fecha sozinho quando uma atualização der certo."
+          fi
+
+      - name: Avisar que voltou a funcionar
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          N=$(gh issue list --label falha-robo --state open --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$N" ]; then
+            gh issue close "$N" --comment "Resolvido: a atualização de $(TZ=America/Recife date '+%d/%m/%Y às %H:%M') deu certo e o painel está em dia."
           fi
