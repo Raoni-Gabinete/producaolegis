@@ -198,7 +198,7 @@ def trilha(sigla, tram_cronologica, apresentacao, em_tramitacao, situacao_, stat
     return {"passos": passos, "andamento": andamento, "meta": meta}
 
 
-# Tipos que entram na soma total mas não aparecem no detalhamento
+# Tipos que não aparecem no painel (nem na lista nem nos números do topo)
 OCULTAR_SIGLAS = {"R-JFA"}  # justificativas de falta/ausência
 
 
@@ -320,7 +320,9 @@ def main():
 
     saida.sort(key=lambda x: (x["apresentacao"] or "", x["id"]), reverse=True)
 
-    # Números do topo contam tudo; a lista detalhada não mostra justificativas de falta
+    # Justificativas de falta ficam fora de tudo: da lista e dos números do topo
+    ocultas = [x for x in saida if x["sigla"] in OCULTAR_SIGLAS]
+    saida = [x for x in saida if x["sigla"] not in OCULTAR_SIGLAS]
     resumo = {
         "total": len(saida),
         "autor": sum(x["papel"] == "Autor" for x in saida),
@@ -329,8 +331,6 @@ def main():
         "aprovada": sum(x["situacao"] == "Aprovada" for x in saida),
         "encaminhada": sum(x["situacao"] == "Atendida/Encaminhada" for x in saida),
     }
-    ocultas = [x for x in saida if x["sigla"] in OCULTAR_SIGLAS]
-    saida = [x for x in saida if x["sigla"] not in OCULTAR_SIGLAS]
     os.makedirs(os.path.dirname(SAIDA), exist_ok=True)
     datas = [x["ultima_mov"] for x in saida if x["ultima_mov"]]
     pacote = {
@@ -349,7 +349,7 @@ def main():
         f.write("window.PAINEL_DADOS=")
         json.dump(pacote, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
-    print(f"Total geral {resumo['total']} · {len(ocultas)} justificativas de falta fora do detalhamento")
+    print(f"Total {resumo['total']} · {len(ocultas)} justificativas de falta ocultas")
     print(f"{len(saida)} matérias gravadas em dados/materias.json ({os.path.getsize(SAIDA)//1024} KB)")
     if sem_tram:
         print(f"Aviso: {sem_tram} matérias ainda sem tramitação no cache")

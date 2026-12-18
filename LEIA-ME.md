@@ -62,7 +62,7 @@ Para refazer tudo do zero, apague `coleta/cache/` e rode `python3 coletar.py`. L
   2. **Atendida/Encaminhada:** requerimentos, indicações e afins cuja tramitação informa encaminhamento (encaminhado ao órgão, ofício enviado, indicação ao Executivo, enviado ao Executivo).
   3. **Arquivada:** o último andamento é de arquivamento, retirada, rejeição ou veto mantido.
   4. **Aprovada:** aprovada em plenário, redação final, sanção, ou virou lei, lei complementar, decreto legislativo, resolução ou emenda à Lei Orgânica.
-- **Justificativas de falta (tipo R-JFA).** Entram nos números do topo (total 1.166), mas não aparecem na lista, nos filtros nem nas fichas (`OCULTAR_SIGLAS` em `processar.py`).
+- **Justificativas de falta (tipo R-JFA).** Não aparecem em nenhum lugar do painel: nem nos números do topo, nem na lista, nos filtros ou nas fichas (`OCULTAR_SIGLAS` em `processar.py`).
 - **Tema.** Classificado pelo gabinete a partir da ementa, porque o SAPL não tem assunto cadastrado.
   - Primeiro pelo órgão citado (SEDEC, SEMOB, SEINFRA, EMLUR…).
   - Depois por palavras-chave.
