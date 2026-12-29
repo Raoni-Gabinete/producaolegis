@@ -1,6 +1,6 @@
 """
 Painel Legislativo · Raoni Mendes
-Atualização incremental (roda de hora em hora, das 06h às 20h nos dias úteis, sozinha, pelo GitHub Actions).
+Atualização incremental (roda duas vezes por dia, às 06h e às 14h nos dias úteis, sozinha, pelo GitHub Actions).
 
 O que faz, em poucos minutos:
   1. Baixa de novo a lista de matérias e autorias do vereador (cerca de 24 consultas).

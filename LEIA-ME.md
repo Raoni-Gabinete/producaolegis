@@ -12,7 +12,7 @@ Painel público com toda a produção legislativa do vereador. Os dados vêm do 
 | `dados/materias.json` | Os mesmos dados, em JSON (reserva). |
 | `coleta/coletar.py` | Carga completa do SAPL para `coleta/cache/`, só na primeira vez. Se parar no meio, retoma de onde parou. |
 | `coleta/atualizar.py` | Atualização diária incremental: só o que pode ter mudado. |
-| `.github/workflows/atualizar.yml` | O robô que roda a atualização de hora em hora, das 06h às 20h, de segunda a sexta, publica e avisa por e-mail se algo falhar. |
+| `.github/workflows/atualizar.yml` | O robô que roda a atualização duas vezes por dia, às 06h e às 14h, de segunda a sexta, publica e avisa por e-mail se algo falhar. |
 | `CNAME` | Diz ao GitHub Pages que o endereço é `producaolegis.raonimendes.com.br`. |
 | `compartilhar.png`, `favicon.svg` | Imagem de prévia para WhatsApp e redes sociais, e o ícone da aba do navegador. |
 | `coleta/processar.py` | Transforma o cache nos arquivos de `dados/`: situação, tema, autor ou coautor e barra de evolução. |
@@ -21,7 +21,7 @@ Painel público com toda a produção legislativa do vereador. Os dados vêm do 
 
 **https://producaolegis.raonimendes.com.br**
 
-A página fica hospedada no **GitHub Pages**, que é gratuito. O **GitHub Actions** atualiza os dados sozinho, **de hora em hora, das 06h às 20h, de segunda a sexta** (horário de Brasília). Ninguém precisa fazer nada no dia a dia. O GitHub costuma atrasar execuções agendadas em alguns minutos ou mais.
+A página fica hospedada no **GitHub Pages**, que é gratuito. O **GitHub Actions** atualiza os dados sozinho, **duas vezes por dia, às 06h e às 14h, de segunda a sexta** (horário de Brasília). Ninguém precisa fazer nada no dia a dia. O GitHub costuma atrasar execuções agendadas em alguns minutos ou mais.
 
 **Aviso de falha.** Se uma atualização falhar, o robô abre um aviso em **Issues** com o rótulo `falha-robo`, e o GitHub manda e-mail para quem acompanha o repositório. Falhas seguintes não mandam novo e-mail. Quando uma atualização volta a dar certo, o aviso fecha sozinho com um comentário.
 
